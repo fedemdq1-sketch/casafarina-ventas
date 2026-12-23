@@ -110,6 +110,31 @@
   .empty-icon { font-size:40px; margin-bottom:10px; }
   .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:10px 22px; border-radius:30px; font-size:13px; font-weight:500; opacity:0; transition:opacity 0.3s; pointer-events:none; z-index:999; white-space:nowrap; box-shadow:0 4px 20px rgba(2,40,89,0.3); }
   .toast.show { opacity:1; }
+  .pedido-fecha { font-size:12px; font-weight:700; color:var(--navy); background:#EBF0F8; display:inline-block; padding:2px 9px; border-radius:6px; margin-bottom:8px; letter-spacing:0.02em; }
+  .obs-box { background:#FFF6CC; border:1.5px solid #E8C84A; border-radius:var(--radius); padding:9px 12px; margin-bottom:10px; font-size:15px; font-weight:600; color:#5c4a00; line-height:1.35; white-space:pre-wrap; word-break:break-word; }
+  .obs-box small { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#9a7d00; margin-bottom:2px; }
+  .fac-box { background:#E6F1FB; border:1.5px solid #8DB9E8; border-radius:var(--radius); padding:8px 12px; margin-bottom:10px; font-size:14px; font-weight:600; color:var(--navy); line-height:1.4; word-break:break-word; }
+  .fac-box small { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#3a6ea8; margin-bottom:2px; }
+  .cuenta-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; padding:8px 10px; border:1.5px dashed #c9c9c4; border-radius:var(--radius); }
+  .cuenta-row.falta { border-color:#DB504A; background:#fdf1f0; }
+  .cuenta-row .lbl { font-size:12px; font-weight:600; color:var(--text-2); }
+  .cuenta-row.falta .lbl { color:#c0392b; }
+  .cuenta-btn { padding:6px 12px; border:1px solid var(--border); border-radius:20px; background:#fff; font-size:12px; font-weight:600; color:var(--text-2); cursor:pointer; }
+  .cuenta-btn.selected { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .btn-editar { padding:7px 14px; background:#fff; color:var(--navy); border:1px solid var(--navy); border-radius:var(--radius); font-size:13px; font-weight:600; cursor:pointer; margin-right:8px; }
+  .btn-editar:hover { background:#EBF0F8; }
+  .acciones { display:flex; align-items:center; }
+  .editor { background:#f7f9fc; border:1px solid var(--border); border-radius:var(--radius); padding:12px; margin-bottom:10px; }
+  .editor .section-label { margin-top:8px; }
+  .editor .section-label:first-child { margin-top:0; }
+  .editor .sel-grid.c3 { grid-template-columns:repeat(3,1fr); }
+  .editor-btns { display:flex; gap:8px; margin-top:12px; }
+  .editor-btns button { flex:1; padding:9px; border-radius:var(--radius); font-size:13px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--text-2); }
+  .editor-btns button.ok { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .dia-header { font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; padding:10px 2px 6px; }
+  .fac-datos { display:none; gap:6px; margin-top:6px; }
+  .fac-datos.show { display:grid; grid-template-columns:1fr 1fr; }
+  .nota-field.grande { height:84px; border:1.5px solid #E8C84A; background:#FFFBE6; font-size:14px; }
 </style>
 </head>
 <body>
@@ -172,8 +197,16 @@
     <div class="sel-grid" id="pago-grid"></div>
   </div>
   <div class="section">
-    <p class="section-label">Nota (opcional)</p>
-    <textarea class="nota-field" id="nota-input" placeholder="Observaciones para caja..."></textarea>
+    <p class="section-label">Factura</p>
+    <div class="sel-grid" id="fac-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="fac-datos" id="fac-datos">
+      <input class="field" id="fac-cuit" type="text" placeholder="CUIT / DNI" autocomplete="off"/>
+      <input class="field" id="fac-tel" type="text" placeholder="Teléfono del cliente" autocomplete="off"/>
+    </div>
+  </div>
+  <div class="section">
+    <p class="section-label">Observaciones para caja</p>
+    <textarea class="nota-field grande" id="nota-input" placeholder="Cuotas, retira después, dejar a cuenta, cualquier dato que caja tenga que ver..."></textarea>
   </div>
   <div class="total-bar">
     <div>
@@ -205,7 +238,13 @@ const RAPIDOS    = ['Cloro granulado 60% x 1 Kg','Cloro granulado 90% x 1 Kg','P
 const CATALOGO   = ["COCODRILO PARA EL AGUA","NIYA SONAR 30","NIYA SONAR 50","COBERTOR INTEX EASY SET REDONDA 366","PILETA INTEX 260X160X65","ESCALERA PILETA INTEX 107CM","TEST ANALIZADOR DE IONES COBRE","CARGA FILTRANTE ORIGINAL VC 200","TE SOLD 40MM","COLECTOR SALIDA LATERAL PEGAR 50","BAP 125","BOMBA BAP 100 - 3","TE SOLD 50MM","ZUIPY 02 LIMPIAFONDO INALAMBRICO","ZUIPY 200","ZUIPY 300","FUENTE 200W","LUMINARIA LED SUBACUATICA P ADOSAR BLANCO FRIO","LUMINARIA LED SUBACUATICA P ADOSAR RGB","TERMO ADVENTURE 1.3 TERRACOTA","TERMINAL 1 1/4","TOMA DE FONDO FV","DIFUSOR VC 30","DIFUSOR VC 20","METRO DE MANGUERA 2 PULGADAS","MANGUERA PLANA PVC 7.5M","MANGUERA PLANA PVC 15M","MANGUERA PLANA PVC 30M","BOTELLA TERMICA 900ML COLUMBUS","RESINA CATIONICA PARA ABLANDADOR 25L","ABLANDADOR DE AGUA 1044 CON SALERO","VALVULA RETENCION 50 PEGAR","VALVULA ESFERA SOLD 40MM","VALVULA ESFERA SOLD 50MM","VALVULA ESF SOLD C UNIAO 40MM","VALVULA ESF SOLD C UNIAO 50MM","HURON SALT","CLIP P/MANGUITO","CEPILLO 35 REPUESTO","PERNO VULCANO","O RING TAPA INTERMEDIA","EB Z6T","ROTOR NORYL MV6V 1 1/2","TUBO PVC SOLD KRONA K16 3M 40MM JP","TUBO PVC SOLD KRONA K16 3M 50MM JP","ARO VISTA BLANCO","REGULADOR SKIMMER BA","CANASTO TRAMPA DE PELOS","O'RING UNION DOBLE","EB 50-32-200-1","EB 65 40 200 1 220 / 380V","EB 65-50-125-1","CONTROLADOR RGB MEDUS","CLORO DISOLUCION INSTANTANEA GRANULADO","SALVAVIDAS TORTUGA 74X66 BESTWAY","MOTOR DIAGNOSTIC","MACHON 2 PULGADAS CEPEX","MACHON 1 1/2 PULGADAS CEPEX","CODO 90 ENCOLAR ERA","TERMINAL ROSCA MACHO 50 1 1/2","TUBERIA PVC PN10 D50X2.4X5MTS ERA","VALVULA ESFERICA ERA 50","ESCALERA LUXE 3 ESCALONES INOX","ESCALERA LUXE 4 ESCALONES","ESCALERA LUXE AC INOX 4 ESCALONES","BOYA SATELITE NATACLOR","TEE ENCOLAR D50","TOBERA VAN 12 RAIN BIRD","CARRO PORTABOMBA Y FILTRO VEICO","BOMBA CALOR NATACLOR INVERPAD TURBO MPA 090","COLLARIN 50","ACTIVE BRUSH BUSHING S300","MANGUITO 50 CEPEX","ENLACE TRES PIEZAS 50-40","CASQUILLO 50-40 CEPEX","CODO 90 50 CEPEX","BOMBA NATACLOR N 035 3/4 HP","ROBOT DOLPHIN LIBERTY 600","NIYA TRACKER 15","NIYA TRACKER 25","NIYA TRACKER 35","NIYA TRACKER 55","TAMBOR PASTILLAS 25 KG","TAMBOR LENTO 25 KG","TAMBOR INSTANTANEO 25 KG","MOTOR 4 S4-XD 2A 1 HP M","MOTOR 4 S4-XD 2A 1.5HP M","MOTOR 4 S4-XS 1 HP T","CINTA TEST","FLOTADOR 4 EN 1 ADVANCED","DESHUMIDIFICADOR DH50 POOL INVERTER","BOMBA DE CALOR POOL INVERTER 30 ECO","BOMBA DE CALOR POOL INVERTER 60","BAMBOO SM - DISPOSITIVO P REDUCCION DE CLORO","BAMBOO BM - DISPOSITIVO P REDUCCION DE CLORO","CARTUCHO CARBON ACTIVADO","TABLA BARRENADOR RECKO","DISCO IMPUL EB 32-25-200","DISCO IMPUL EB 50-32-200","DISCO IMPUL EB 65-50-125","BOYA MARGARITA CLOROTEC","LIMPIAFONDOS JUMBO","ANTIPARRAS EN BLISTER","DELFIN FLOTADOR 201X76","BALLENA FLOTADOR 193X119","SALVAVIDAS NEON 91 CM BESTWAY","COLCHONETA INFLABLE 213X86 BESTWAY","TIBURON INFLABLE GRANDE BESTWAY","COLCHONETA PLATEADA 188X71 BESTWAY","COLCHONETA CLASICA 183X69 BESTWAY","MASCARA BUCEO CLASICA BESTWAY","CLARIFICADOR PLUS CLOROTEC","ALGUICIDA CHOQUE CLOROTEC","CONTROLADOR DE METALES","BOYA SATELITE CLOROTEC","CODO 45 SOLD 40MM","CODO 45 SOLD 50MM","CODO 90 SOLD 40MM","CODO 90 SOLD 50MM","CUPLA SOLD 40MM","CUPLA SOLD 50MM","POLIFOSFATO 1 KG","BOMBA DE CALOR TOP 9","BOMBA DE CALOR TOP 14","BOMBA DE CALOR TOP 19","CLORADOR SALINO BZ20","CLORADOR SALINO BZ30","CLORADOR SALINO BZ35","CLORADOR SALINO BZ40","FILTRO VEICO ASTRAL V70","FILTRO VEICO ASTRAL V60","FILTRO VEICO ASTRAL V50","FILTRO VEICO ASTRAL V30","RETORNO ASTRAL","VIROLA ASTRAL","HIDROJET ASTRAL","SKIMMER ASTRAL POOL","ESFERICA 40","ESFERICA 50","ESFERICA 63","CODO 90 40","CODO 90 50","CODO 90 63","CODO 45 40","CODO 45 50","CODO 45 63","TEE 90 40","TEE 90 50","TEE 90 63","UNION DOBLE 40","UNION DOBLE 50","UNION DOBLE 63","VALVULA RETENCION A BOLA 40","VALVULA RETENCION A BOLA 50","COLECTOR","ADHESIVO CON PINCEL 250","ADHESIVO CON PINCEL 500","PEGAMENTO CEPEX","CUPLA 50 CEPEX","REDUCCION 50 - 40 CEPEX","TERMO COLEMAN 700 ROJO","TERMO COLEMAN 700 VERDE","TERMO COLEMAN 700 NEGRO","TERMO COLEMAN 700 BLANCO","TERMO COLEMAN 1.2 ROJO","TERMO COLEMAN 1.2 VERDE","TERMO COLEMAN 1.2 NEGRO","TERMO COLEMAN 1.2 BLANCO","CONTROLADORA RGB 2 AMP","CONTROLADORA RGB 3 AMP","CONTROLADORA RGB 5 AMP","OPTICA LED SMD BLANCA","OPTICA LED SMD RGB","OPTICA PLASTICA RGB","OPTICA PLASTICA BLANCA","OPTICA MINI BLANCA","OPTICA MINI RGB","OPTICA DELUXE BLANCA","ROBOT DOLPHIN S50","ROBOT DOLPHIN S100","ROBOT DOLPHIN S200","ROBOT DOLPHIN S300I","ROBOT DOLPHIN S400","ROBOT DOLPHIN M600","ROBOT DOLPHIN M700","ROBOT DOLPHIN LIBERTY 200","ROBOT DOLPHIN LIBERTY 300","ROBOT DOLPHIN POOL UP","CANASTO DOLPHIN","ROBOT DOLPHIN LIBERTY 400","ROBOT DOLPHIN PROX 2","ROBOT DOLPHIN WAVE 90","BOLSA FILTRANTE DOLPHIN","CARTUCHO FINO DOLPHIN","DOSIFICADOR DE CLORO","CLORO LIQUIDO 5 LTS","CLORO LIQUIDO 10 LTS","ACIDO 5 LTS","ACIDO 25 LTS","SULFATO DE COBRE 1/2 KG","CARTUCHO FILTRO A","CARTUCHO FILTRO H","PARCHE STICKER","PARCHE TRADICIONAL","MANGUERA REPUESTO","ARCO INTEX","FILTRO INTEX","FILTRO INTEX A","IONIZADOR","COBRE REPUESTO","BOYA KUSHIRO","MANGUERA KUSHIRO 15M","SACAHOJAS PEARL","BOMBA KUSHIRO 12V","MAK KILLER 1L","MAK POWER ION 1L","BOYA MAK","GEL CLARIFICADOR MAK","MAK POWER FLOC 1L","MAK PASTILLAS","MAK MINI","MAK BIO","MAK ULTRA 1L","OXI POWER MAK","BOYA FARO MAK","MAK LIMPIA PAREDES","SACAHOJAS MAVI","MANGO LIMPIAFONDOS REPUESTO","CANASTO SKIMMER REPUESTO","LIMPIAFONDOS MEDIALUNA MAVI","RETORNO MAVI 1 1/2","MOTOR MEC 0.75 HP 1450 RPM","MOTOR MEC 0.5 HP 905 RPM","MOTOR MEC 1 HP 910 RPM","MOTOR MEC 1.5 HP 2710 RPM","MOTOR MEC 2 HP 940 RPM","MOTOR MEC 3 HP 1410 RPM","FILTRO MP 50","FILTRO MP 40","FILTRO MP 30","BARRAL TELESCOPICO MEDUS","BARRAL TELESCOPICO MEDUS 4.80","CASCADA COBRA MEDUS","OPTICA CHICA ADOSAR ACERO INOX RGB 9W","OPTICA CHICA ADOSAR ACERO INOX BLANCA 9W","OPTICA GRANDE ACERO INOX BLANCA 18W","OPTICA GRANDE ACERO INOX RGB 18W","OPTICA MINI ACERO INOX RGB","OPTICA MINI ACERO INOX BLANCA","OPTICA MINI PLASTICA RGB","OPTICA MINI PLASTICA BLANCA","CLORO GRANULADO 1KG INSTANTANEO","CAPSULA PASTILLAS 1KG","ALGUICIDA 1L NATACLOR","ALGUICIDA 5L NATACLOR","ALGUICIDA 30L NATACLOR","CLARIFICADOR 1L NATACLOR","CLARIFICADOR 5L NATACLOR","CLARIFICADOR 30L NATACLOR","GEL CLARIFICADOR NATACLOR","NATABIO 1L NATACLOR","NATABIO 2L NATACLOR","PH + 2.5 KG NATACLOR","PH - 2.5 KG NATACLOR","KIT PILETA DE LONA","OXY POOL","POTE PASTILLAS 1 KG","POTE CLORO GRANULADO 1 KG 60%","POTE CLORO GRANULADO 1 KG 90%","CLORO GRANULADO 5 KG 90%","CLORO GRANULADO 5 KG 60%","PASTILLAS 5 KG NATACLOR","CLORO GRANULADO 10 KG 90%","CLORO GRANULADO 10 KG 60%","PASTILLAS 10 KG NATACLOR","CLORO GRANULADO 20 KG 90%","CLORO GRANULADO 20 KG 60%","PASTILLAS 20 KG NATACLOR","TAMBOR 50 KG CLORO GRANULADO","TAMBOR 50KG PASTILLAS NATACLOR","INSTANTANEO MULTIACCION 1 KG","INSTANTANEO MULTIACCION 5 KG","INSTANTANEO MULTIACCION 10 KG","INSTANTANEO MULTIACCION 20 KG","TERMOMETRO ECONOMICO BLANCO","TERMOMETRO ANIMAL","TEST KIT NATACLOR","BOYA NATACLOR BASICA","BOYA RECARGABLE NATACLOR","BOYA NATACLOR PEZ","BOYA NATACLOR CISNE","CEPILLO RINCON NATACLOR","BOLSA DE GRAVA CLASIFICADA","BOLSA DE ARENA DE SILICE","BOMBA DE CALOR EPN 07","BOMBA DE CALOR EPN 09","BOMBA DE CALOR EPN 13","BOMBA DE CALOR EPN 20","BOMBA DE CALOR EPN 24","BOMBA DE CALOR MS 130","SWIM 035","SWIM 075","CLORO GRANULADO 1KG LENTO","RETORNO SLIM FLUIDRA","SACAHOJAS CABO ALUMINIO","BOYA NATACLOR MINI","BOLSA SAL 25 KG","OXY POOL 10 KG","OXY POOL 5 KG","FUNGICIDA NATACLOR","MULTIVALVULA NIORD","TURBINA MINI NIORD","LIMPIAFONDOS MINI NIORD","BOMBA MINI 15 NIORD","BOMBA MINI 30 NIORD","TEE 50 PLIMEX","ESFERICA 50 PLIMAT","CODO 90 PLIMAT","MANGUITO 40 PLIMAT","TEE 40 PLIMAT","UNION DOBLE 50 PLIMAT","VALVULA RETENCION 50 PLIMEX","VALVULA RETENCION 63 PLIMEX","ESFERICA 63 PLIMEX","TOBERA VAN 10 RAIN BIRD","TOBERA VAN 15 RAIN BIRD","TOBERA VAN 18 RAIN BIRD","SOLENOIDE RAIN BIRD","SOLENOIDE PRO RAIN BIRD","ASPERSOR 3504 RAIN BIRD","ASPERSOR 5004 RAIN BIRD","PROGRAMADOR 4 ZONAS ESPTM2","PROGRAMADOR 6 ZONAS ESPTM2","PROGRAMADOR 8 ZONAS ESPTM2","PROGRAMADOR GOTEO RAIN BIRD","SENSOR DE LLUVIA RAIN BIRD","BOQUILLA VAN 15","BOQUILLA VAN 18","TANGO 9","TANGO 14","TANGO 20","TANGO PRESS 20","TANGO PRESS 24","INTELLIGENT 24","MAX PRESS 26","MAX PRESS 30VF","MAX PRESS 40 VF","MINI RW9","DRAIN Q 400 F","INTELLIGENT 20","MAX PRESS 200 E ROWA","TANGO 24","BOMBA ROWA DRAIN T18/6","MAX SFL 26","BOMBA MAX PRESS 26 E","ECOPRESS ROTOR PUMP","VALVULA DE RETENCION 1 PULGADA","VALVULA DE RETENCION 1 1/4 PUL","VALVULA DE RETENCION 1 1/2 PUL","VALVULA DE RETENCION 2 PULGADA","FILTRO MALLA 1 PULGADA","FILTRO MALLA 1 1/2 PULGADA","FILTRO MALLA 2 PULGADAS","TANQUE ROTOR 200L","BLOWER SOPLADOR","PULSADOR AIRCON BCO","MATE STANLEY ROJO","MATE STANLEY VERDE","MATE STANLEY NEGRO","MATE STANLEY NIGHTFALL","MATE STANLEY MAPLE","MATE STANLEY ROSA","TERMO STANLEY 946 ROJO","TERMO STANLEY 946 NEGRO","TERMO STANLEY 946 VERDE","TERMO STANLEY 946 ROSA","TERMO STANLEY 1.4 LAKE","TERMO STANLEY 1.4 VERDE","TERMO STANLEY 1.4 NEGRO","TERMO STANLEY 1.4 ROJO","TERMO STANLEY 1.4 ROSA","TERMO ADVENTURE 1L VERDE","TERMO ADVENTURE 1L BLANCO","TERMO STANLEY 591 NEGRO","TERMO STANLEY 591 VERDE","QUENCHER STANLEY 1.18 LTS ROSA","MATE SYSTEM STANLEY VERDE 800","MATE SYSTEM STANLEY MAPLE 800","MATE SYSTEM STANLEY NEGRO 800","VASO ONE HAND NEGRO","FLIP STRAW 887 ROSE QUARTZ","FLIP STRAW PLUM 887","SWIM 025","SWIM 150","TEST KIT TECNOCLOR","BOYA SATELITE TECNOCLOR","BOYA TECNOCLOR LARGA","TEMPORIZADOR MECANICO ENCHUFABLE","MANTA TERMICA CELESTE","MANTA TERMICA NEGRA","HIDROESFERA 24L","TANQUE 50L","TANQUE 100L","TANQUE 200L","REPARACION ELECTROBOMBA","REPARACION ROBOT","FILTRO VEICO V-20","FILTRO VC 10","FILTRO VC 20","FILTRO VC 30","FILTRO VC 50","FILTRO VC 100","FILTRO VC 200","FILTRO VC 250","BOMBA BAS 033","BOMBA BAE 033","BOMBA BAP 033","BOMBA BAS 050","BOMBA BAE 050","BOMBA BAP 050 AL","BOMBA BAE 075","BOMBA BAP 075","BOMBA BAT 075","BOMBA BAE 100","BOMBA BAP 100","BOMBA BAT 100","BOMBA BAE 125","BOMBA BAC 150","BOMBA BAC 200","BOMBA BAC 300","BOMBA HIDROMASAJE 075","BOMBA HIDROMASAJE 100","BOMBA HIDROMASAJE 125","LIMPIAFONDOS MEDIALUNA","LIMPIAFONDOS RUEDAS","LIMPIAFONDOS TRIANGULAR","LIMPIAFONDOS OVAL","LIMPIAFONDOS ALUMINIO 35","LIMPIAFONDOS ALUMINIO 48","LIMPIAFONDOS VENTURI","CEPILLO 46","CEPILLO 29","ESPONJA MAGICA","TERMINAL MANGUERA","SKIMMER BOCA ANCHA HORMIGON","SKIMMER BOCA CHICA HORMIGON","SKIMMER BOCA ANCHA FIBRA","SKIMMER BOCA CHICA FIBRA","CAMARA DE FONDO","VIROLA HORMIGON","RETORNO HORMIGON","VIROLA FIBRA","RETORNO FIBRA","TRAMPA DE PELOS","DOSIFICADOR","REBOSADERO FIBRA","CANASTO SKIMMER","TAPA INTERMEDIA SKIMMER","MARCO VISTA SKIMMER","TAPA REJILLA SKIMMER","TAPA CAMARA DE FONDO","BARRAL 2.40 MTS","BARRAL 3.60 MTS","BARRAL 4.80 MTS","BOYA VULCANO","BOYA CON TERMOMETRO","SACAHOJAS PLANO 19MM","SACAHOJAS PLANO 32MM","SACAHOJAS BOLSA CHICA 19MM","SACAHOJAS BOLSA GRANDE","SACAHOJAS PLANO CON PALA 19MM","ESCALERA 2 PELDANOS PLASTICO","ESCALERA 3 PELDANOS PLASTICO","ESCALERA 4 PELDANOS PLASTICO","ESCALERA 2 PELDANOS ACERO INOX","ESCALERA 3 PELDANOS ACERO INOX","ESCALERA 4 PELDANOS ACERO INOX","BARANDA 1.20 MTS","BARANDA 2.40 MTS","BARANDA 3 MTS","CASCADA 30 CM","CASCADA 40 CM","CASCADA 50 CM","CASCADA 80 CM","CASCADA 1.20 M","CASCADA 2 M","PICO DE PATO ACERO INOXIDABLE","CASCADA ACERO INOXIDABLE","CARRITO PORTABOMBA","BOMBA DE CALOR POOL 25","BOMBA DE CALOR POOL 50","BOMBA DE CALOR POOL 75","BOMBA DE CALOR POOL 110","OPTICA LUMIPOOL BLANCA","OPTICA LUMIPOOL RGB","OPTICA SUPER LED RGB","OPTICA SUPER LED BLANCA","FUENTE LED FA 150W","CONTROLADORA LUMIPOOL","PASAMURO TRADICIONAL","PASAMURO FIBRA DE VIDRIO","CAJA DE CONEXIONES","MULTIVALVULA 6 VIAS CON UNION","MULTIVALVULA 6 VIAS SIN UNION","KIT DE UNIONES","CUERPO SUPERIOR VC 200","MULTIVALVULA 2 VIAS","MULTIVALVULA 3 VIAS","TAPA VISOR VC 200","VASO VISOR","CLAMP DE CIERRE","LLAVE PURGA VC 200","UNION TANQUE","MANOMETRO","TAPA VISOR BAE","CANASTO BAE","IMPULSOR 075","CUERPO BOMBA BAC","DIFUSOR BAE","TAPA VISOR BAP","DIFUSOR BAC","CUERPO BOMBA BAS","IMPULSOR 200","TAPA VISOR BAT","CANASTO BAT","AJUSTE BARRAL","REGULADOR SKIMMER FIBRA","REGULADOR SKIMMER HORMIGON BA","METRO DE MANGUERA 1 1/2","HIDROJET FIBRA DE VIDRIO","FUENTE 100W VULCANO","METRO DE MANGUERA 1 1/4","JUEGO DE REACTIVOS","IMPULSOR 050","CUERPO BOMBA BAP","SELLO MECANICO VULCANO","CARGA FILTRANTE ORIGINAL VC50","CARGA FILTRANTE ORIGINAL VC100","DIFUSOR VC100","DIFUSOR VC200","FUENTE 30W","FUENTE 40W","FUENTE 60W","PH - BOLSA 25 KG","MULTIVALVULA 6 VIAS 2 PULGADAS","CARGA FILTRANTE ORIGINAL VC30","ELECTRODO COBRE VULCANO","BOMBA BAP 050","CANASTO BAP","DIFUSOR VC50","TAPA VISOR BAC","CUERPO BOMBA BAT","IMPULSOR 100","IMPULSOR 125","IMPULSOR 150","IMPULSOR 300","MOTOR WEG 1.5 HP 2800 RPM","MOTOR WEG 1.5 HP 1400 RPM","MOTOR WEG 0.5 HP 1400 RPM","PB 201 EA","PB 250 SA","PB 125 EA","HI PERI 1.4","PE 350 EA","TOP RL 30 / 7.5","STAR RS 25 / 6","PAR 60 T","PAB 40-200 7.5-180","PAB 50-125 3.5-136","PAB 32-200 5.5-199","PAB 32 - 125 1.5","PAB 50 - 160 5.5","TANQUE WILO 100L V","TANQUE WILO 200L V","PAR 50 T","PAR 40 T","PAR 40 M","PAR 20","PAR 10","HBO 70/15","PB 125 FL","PRESOSTATO","SENSOR AGUJA","PLAQUETA HBO","HIDRONEUMATICO","TOP S 30/10 M","TEJO FIBRO EN RED RECKO","TEJO MADERA CHICO CON GANCHO RECKO"];
 
 // ── Estado local ───────────────────────────────────────────────
-let _items = [], _vendedor = null, _pago = null;
+let _items = [], _vendedor = null, _pago = null, _fac = 'Sin factura';
+const CUENTAS = ['Mercado Pago','Galicia','Provincia'];
+const FACTURAS = ['Sin factura','Factura A','Factura B'];
+let _pedidos = {}, _editing = {}, _drafts = {}, _pendDirty = false;
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const fechaCorta = ts => { const d=new Date(ts); return DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); };
 let _fbPush = null, _fbUpdate = null; // se asignan cuando Firebase carga
 
 // ── Firebase (CDN clásico, sin módulos) ───────────────────────
@@ -240,13 +279,26 @@ db.ref('.info/connected').on('value', snap => {
 });
 
 // Escuchar pedidos en tiempo real
+let _listaPend = [], _listaHist = [];
 pedidosRef.orderByChild('timestamp').limitToLast(200).on('value', snap => {
   const data = snap.val() || {};
+  _pedidos = data;
   const todos = Object.entries(data).map(([key, val]) => ({ fbKey: key, ...val }));
   todos.sort((a, b) => b.timestamp - a.timestamp);
-  renderPendientes(todos.filter(p => p.estado === 'pendiente'));
-  renderHistorial(todos.filter(p => p.estado === 'cobrado'));
-  updateBadge(todos.filter(p => p.estado === 'pendiente').length);
+  _listaPend = todos.filter(p => p.estado === 'pendiente');
+  _listaHist = todos.filter(p => p.estado === 'cobrado');
+  updateBadge(_listaPend.length);
+  renderHistorial(_listaHist);
+  // si alguien está escribiendo en un pedido, no pisar lo que escribe
+  const ae = document.activeElement;
+  if (ae && document.getElementById('caja-pendientes').contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) { _pendDirty = true; return; }
+  renderPendientes(_listaPend);
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const ae = document.activeElement;
+    if (_pendDirty && !(ae && document.getElementById('caja-pendientes').contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName))) { _pendDirty = false; renderPendientes(_listaPend); }
+  }, 50);
 });
 
 // ── Enviar pedido ──────────────────────────────────────────────
@@ -258,6 +310,9 @@ function enviarACaja() {
 
   const cliente = document.getElementById('cliente-input').value.trim();
   const nota    = document.getElementById('nota-input').value.trim();
+  const facTipo = _fac !== 'Sin factura' ? _fac : null;
+  const facCuit = document.getElementById('fac-cuit').value.trim();
+  const facTel  = document.getElementById('fac-tel').value.trim();
   const total   = valid.reduce((s, it) => s + (parseFloat(it.precio)||0) * (it.qty||1), 0);
 
   const btn = document.getElementById('btn-enviar');
@@ -273,6 +328,9 @@ function enviarACaja() {
     cliente: cliente || null,
     total: total,
     nota: nota || null,
+    facturaTipo: facTipo,
+    facturaCuit: facTipo ? (facCuit || null) : null,
+    facturaTel: facTipo ? (facTel || null) : null,
     estado: 'pendiente'
   }).then(() => {
     _items = []; _vendedor = null; _pago = null;
@@ -280,6 +338,7 @@ function enviarACaja() {
     document.getElementById('pago-display').textContent = 'Sin forma de pago';
     document.getElementById('nota-input').value = '';
     document.getElementById('cliente-input').value = '';
+    resetFactura();
     renderItems();
     showToast('✓ Pedido enviado a caja');
   }).catch(err => {
@@ -293,10 +352,53 @@ function enviarACaja() {
 
 // ── Marcar cobrado ─────────────────────────────────────────────
 function cobrar(fbKey, num) {
+  const p = _pedidos[fbKey] || {};
+  if (_editing[fbKey]) { showToast('Guardá o cancelá la edición primero'); return; }
+  if (p.pago === 'Transferencia' && !p.cuenta) { showToast('Elegí la cuenta de la transferencia'); return; }
   const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-  db.ref('pedidos/' + fbKey).update({ estado: 'cobrado', cobradoEn: hora })
+  db.ref('pedidos/' + fbKey).update({ estado: 'cobrado', cobradoEn: hora, cobradoTs: Date.now() })
     .then(() => showToast('Pedido ' + num + ' cobrado'))
     .catch(err => showToast('Error: ' + err.message));
+}
+function setCuenta(fbKey, c) {
+  db.ref('pedidos/' + fbKey).update({ cuenta: c }).catch(err => showToast('Error: ' + err.message));
+}
+
+// ── Edición desde pendientes ───────────────────────────────────
+function abrirEdicion(k) {
+  const p = _pedidos[k]; if (!p) return;
+  _drafts[k] = { cliente: p.cliente||'', pago: p.pago, facturaTipo: p.facturaTipo||'Sin factura', cuit: p.facturaCuit||'', tel: p.facturaTel||'', nota: p.nota||'' };
+  _editing[k] = true; renderPendientes(_listaPend);
+}
+function cancelarEdicion(k) { delete _editing[k]; delete _drafts[k]; renderPendientes(_listaPend); }
+function setDraft(k, f, v) { if (_drafts[k]) _drafts[k][f] = v; }
+function setDraftBtn(k, f, v) { if (_drafts[k]) { _drafts[k][f] = v; renderPendientes(_listaPend); } }
+function guardarEdicion(k) {
+  const d = _drafts[k], p = _pedidos[k]; if (!d || !p) return;
+  const fac = d.facturaTipo !== 'Sin factura' ? d.facturaTipo : null;
+  const upd = {
+    cliente: d.cliente.trim() || null,
+    pago: d.pago,
+    cuenta: d.pago === 'Transferencia' ? (p.cuenta || null) : null,
+    nota: d.nota.trim() || null,
+    facturaTipo: fac,
+    facturaCuit: fac ? (d.cuit.trim() || null) : null,
+    facturaTel: fac ? (d.tel.trim() || null) : null
+  };
+  db.ref('pedidos/' + k).update(upd).then(() => {
+    delete _editing[k]; delete _drafts[k]; showToast('✓ Pedido actualizado'); renderPendientes(_listaPend);
+  }).catch(err => showToast('Error: ' + err.message));
+}
+function editorHTML(p) {
+  const k = p.fbKey, d = _drafts[k]; if (!d) return '';
+  const btns = (arr, field, cols) => '<div class="sel-grid'+(cols===3?' c3':'')+'">' + arr.map(v => '<button class="sel-btn'+(d[field]===v?' selected':'')+'" onclick="setDraftBtn(\''+k+'\',\''+field+'\',\''+v+'\')"><span class="tick">✓</span>'+v+'</button>').join('') + '</div>';
+  return '<div class="editor">'
+    +'<p class="section-label">Cliente</p><input class="field" type="text" value="'+esc(d.cliente)+'" oninput="setDraft(\''+k+'\',\'cliente\',this.value)" placeholder="Nombre del cliente"/>'
+    +'<p class="section-label">Forma de pago</p>'+btns(PAGOS,'pago',4)
+    +'<p class="section-label">Factura</p>'+btns(FACTURAS,'facturaTipo',3)
+    +(d.facturaTipo!=='Sin factura' ? '<div class="fac-datos show"><input class="field" type="text" value="'+esc(d.cuit)+'" oninput="setDraft(\''+k+'\',\'cuit\',this.value)" placeholder="CUIT / DNI"/><input class="field" type="text" value="'+esc(d.tel)+'" oninput="setDraft(\''+k+'\',\'tel\',this.value)" placeholder="Teléfono del cliente"/></div>' : '')
+    +'<p class="section-label">Observaciones</p><textarea class="nota-field grande" oninput="setDraft(\''+k+'\',\'nota\',this.value)">'+esc(d.nota)+'</textarea>'
+    +'<div class="editor-btns"><button onclick="cancelarEdicion(\''+k+'\')">Cancelar</button><button class="ok" onclick="guardarEdicion(\''+k+'\')">Guardar cambios</button></div></div>';
 }
 
 // ── Render cards ───────────────────────────────────────────────
@@ -307,30 +409,48 @@ function renderPendientes(list) {
 }
 function renderHistorial(list) {
   const c = document.getElementById('caja-historial');
-  c.innerHTML = list.length ? list.map(p => buildCard(p, false, false)).join('') :
-    '<div class="empty-state"><div class="empty-icon">🕐</div>Sin órdenes cobradas todavía</div>';
+  if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">🕐</div>Sin órdenes cobradas todavía</div>'; return; }
+  let html = '', ult = '';
+  list.forEach(p => {
+    const dia = p.timestamp ? fechaCorta(p.timestamp) : '';
+    if (dia !== ult) { html += '<div class="dia-header">'+dia+'</div>'; ult = dia; }
+    html += buildCard(p, false, false);
+  });
+  c.innerHTML = html;
 }
 function buildCard(p, pendiente, esNuevo) {
+  const k = p.fbKey;
   const pClass = p.pago==='Efectivo'?'efectivo':p.pago==='Débito'?'debito':p.pago==='Crédito'?'credito':'transferencia';
-  const hora = pendiente ? p.hora : (p.hora + ' → cobrado ' + p.cobradoEn);
   const num  = p.timestamp ? '#' + String(p.timestamp).slice(-4) : '';
-  const cli  = p.cliente ? '<span class="pedido-cliente">' + p.cliente + '</span>' : '';
-  const nota = p.nota ? '<p style="font-size:12px;color:#888;font-style:italic;margin-bottom:8px">' + p.nota + '</p>' : '';
+  const fecha = (p.timestamp ? fechaCorta(p.timestamp) + ' · ' : '') + esc(p.hora||'') + (pendiente ? '' : ' → cobrado ' + esc(p.cobradoEn||''));
+  const cli  = p.cliente ? '<span class="pedido-cliente">' + esc(p.cliente) + '</span>' : '';
+  const nota = p.nota ? '<div class="obs-box"><small>Observaciones</small>' + esc(p.nota) + '</div>' : '';
+  const fac  = p.facturaTipo ? '<div class="fac-box"><small>Facturar</small>' + esc(p.facturaTipo.toUpperCase())
+      + (p.facturaCuit ? ' · CUIT/DNI: ' + esc(p.facturaCuit) : '') + (p.facturaTel ? ' · Tel: ' + esc(p.facturaTel) : '') + '</div>' : '';
   const items = (p.items||[]).map(it => {
     const q=it.qty||1, pr=parseFloat(it.precio)||0;
-    return '<div class="item-row"><span class="item-qty">'+q+'x</span><span class="item-desc">'+it.desc+'</span><span class="item-price">'+(pr?'$'+(pr*q).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:2}):'—')+'</span></div>';
+    return '<div class="item-row"><span class="item-qty">'+q+'x</span><span class="item-desc">'+esc(it.desc)+'</span><span class="item-price">'+(pr?'$'+(pr*q).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:2}):'—')+'</span></div>';
   }).join('');
+  const esTransf = p.pago === 'Transferencia';
+  const pagoTxt = esc(p.pago) + (esTransf && p.cuenta ? ' · ' + esc(p.cuenta) : '');
+  const cuentaRow = (pendiente && esTransf)
+    ? '<div class="cuenta-row'+(p.cuenta?'':' falta')+'"><span class="lbl">'+(p.cuenta?'Cuenta:':'¿A qué cuenta?')+'</span>'
+      + CUENTAS.map(c => '<button class="cuenta-btn'+(p.cuenta===c?' selected':'')+'" onclick="setCuenta(\''+k+'\',\''+c+'\')">'+c+'</button>').join('') + '</div>'
+    : '';
   const accion = pendiente
-    ? '<button class="btn-cobrado" onclick="cobrar(\''+p.fbKey+'\',\''+num+'\')">✓ Cobrado</button>'
+    ? '<div class="acciones"><button class="btn-editar" onclick="abrirEdicion(\''+k+'\')">✏ Editar</button><button class="btn-cobrado" onclick="cobrar(\''+k+'\',\''+num+'\')">✓ Cobrado</button></div>'
     : '<span class="cobrado-tag">✓ Cobrado</span>';
   return '<div class="pedido-card'+(pendiente&&esNuevo?' nuevo':'')+(pendiente?'':' hist')+'">'
+    +'<div class="pedido-fecha">'+fecha+'</div>'
     +'<div class="pedido-header"><div class="pedido-meta">'+cli
-    +'<span class="pedido-num">Pedido '+num+' · '+hora+'</span>'
-    +'<span class="pedido-vend">Vendedor: '+p.vendedor+'</span></div>'
-    +'<span class="pago-tag '+pClass+'">'+p.pago+'</span></div>'
+    +'<span class="pedido-num">Pedido '+num+'</span>'
+    +'<span class="pedido-vend">Vendedor: '+esc(p.vendedor)+'</span></div>'
+    +'<span class="pago-tag '+pClass+'">'+pagoTxt+'</span></div>'
+    +nota+fac
     +'<div class="pedido-items">'+items+'</div>'
-    +nota
-    +'<div class="pedido-footer"><span class="pedido-total">$'+p.total.toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:2})+'</span>'+accion+'</div></div>';
+    +cuentaRow
+    +((pendiente && _editing[k]) ? editorHTML(p) : '')
+    +'<div class="pedido-footer"><span class="pedido-total">$'+(p.total||0).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:2})+'</span>'+accion+'</div></div>';
 }
 
 // ── UI Mostrador ───────────────────────────────────────────────
@@ -352,6 +472,23 @@ function buildCard(p, pendiente, esNuevo) {
     b.className = 'sel-btn pago-btn-ref';
     b.innerHTML = '<span class="tick">✓</span>' + p;
     b.onclick = () => { _pago = p; document.querySelectorAll('.pago-btn-ref').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); document.getElementById('pago-display').textContent = p; };
+    g.appendChild(b);
+  });
+})();
+
+function resetFactura() {
+  _fac = 'Sin factura';
+  document.querySelectorAll('.fac-btn-ref').forEach(x => x.classList.toggle('selected', x.dataset.v === 'Sin factura'));
+  document.getElementById('fac-datos').classList.remove('show');
+  document.getElementById('fac-cuit').value = ''; document.getElementById('fac-tel').value = '';
+}
+(function initFactura() {
+  const g = document.getElementById('fac-grid');
+  FACTURAS.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'sel-btn fac-btn-ref' + (f === _fac ? ' selected' : ''); b.dataset.v = f;
+    b.innerHTML = '<span class="tick">✓</span>' + f;
+    b.onclick = () => { _fac = f; document.querySelectorAll('.fac-btn-ref').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); document.getElementById('fac-datos').classList.toggle('show', f !== 'Sin factura'); };
     g.appendChild(b);
   });
 })();
